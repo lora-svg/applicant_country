@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a18;font-size:14px;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:20px 14px}
+
+h1{font-size:19px;font-weight:500;margin-bottom:3px}
+.sub{font-size:12px;color:#888780;margin-bottom:10px}
+
+.notice{font-size:12px;color:#854f0b;background:#faeeda;border-radius:6px;padding:8px 12px;margin-bottom:18px;border-left:3px solid #ef9f27;line-height:1.5}
+
+/* Country tabs */
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.tab{padding:7px 13px;border:0.5px solid #d3d1c7;border-radius:8px;cursor:pointer;background:#fff;font-size:13px;color:#5f5e5a;transition:all .13s;user-select:none}
+.tab:hover{background:#f1efe8}
+.tab.active{background:#f1efe8;border-color:#888780;color:#1a1a18;font-weight:500}
+
+/* Header row */
+.header-row{display:grid;grid-template-columns:160px 1fr 90px 90px;gap:0;background:#f1efe8;border-radius:8px 8px 0 0;border:0.5px solid #d3d1c7;padding:9px 14px;font-size:11px;font-weight:500;color:#888780;text-transform:uppercase;letter-spacing:.04em}
+.header-row span:last-child{text-align:center}
+.header-row span:nth-child(3){text-align:center}
+
+/* Rows */
+.row{display:grid;grid-template-columns:160px 1fr 90px 90px;gap:0;border:0.5px solid #d3d1c7;border-top:none;padding:11px 14px;background:#fff;align-items:center;transition:background .1s}
+.row:hover{background:#fafaf8}
+.row:last-child{border-radius:0 0 8px 8px}
+
+.nat-name{font-size:13px;font-weight:500}
+.nat-flag{font-size:16px;margin-right:6px}
+
+/* Bar */
+.bar-wrap{display:flex;align-items:center;gap:8px}
+.bar-bg{flex:1;background:#f1efe8;border-radius:3px;height:8px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .4s}
+
+/* Badges */
+.pct-cell{text-align:center}
+.badge{display:inline-block;padding:3px 10px;border-radius:5px;font-size:13px;font-weight:500;min-width:52px;text-align:center}
+.badge-high{background:#fcebeb;color:#a32d2d}
+.badge-mid{background:#faeeda;color:#854f0b}
+.badge-low{background:#eaf3de;color:#3b6d11}
+.badge-na{background:#f1efe8;color:#888780;font-size:11px;font-weight:400}
+
+/* Source tag */
+.src{font-size:10px;color:#b4b2a9;margin-top:2px}
+
+/* Insight */
+.insight{margin-top:14px;background:#fff;border:0.5px solid #d3d1c7;border-radius:10px;padding:13px 16px;font-size:13px;color:#5f5e5a;line-height:1.6;border-left:3px solid #b4b2a9}
+.insight b{font-weight:500;color:#1a1a18}
+
+/* Key */
+.key{display:flex;gap:14px;margin-top:12px;font-size:11px;color:#888780;flex-wrap:wrap;align-items:center}
+.kd{display:flex;align-items:center;gap:5px}
+.kc{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+@media(max-width:560px){
+  .header-row,.row{grid-template-columns:120px 1fr 70px 60px}
+  .nat-flag{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Студенческая виза (тип D) — % отказов по коридорам</h1>
+  <div class="sub">Выбери страну назначения, чтобы увидеть данные по странам-заявителям</div>
+
+  <div class="notice">
+    ⚠ <b>О достоверности данных.</b> Еврокомиссия (DG HOME) публикует только тип C (краткосрочные визы). По студенческой визе (тип D) единой официальной таблицы «страна × национальность» не существует. Данные ниже — из DAAD (Германия), Campus France, MВД Франции, SchengenVisaInfo, консульских отчётов и специализированных источников по отдельным коридорам. Там, где данных нет — указан ориентир на основе общего % отказов по национальности.
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+
+  <div class="key">
+    <div class="kd"><div class="kc" style="background:#a32d2d"></div>Высокий (&gt;25%)</div>
+    <div class="kd"><div class="kc" style="background:#854f0b"></div>Средний (10–25%)</div>
+    <div class="kd"><div class="kc" style="background:#3b6d11"></div>Низкий (&lt;10%)</div>
+    <span style="margin-left:auto;font-size:11px;color:#b4b2a9">DAAD · Campus France · SchengenVisaInfo · DG HOME 2024</span>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  "🇩🇪 Германия": {
+    overall_student: "5–8%",
+    note: "Германия — одна из самых доступных стран для студентов. Общий отказ по всем нац. ~5–8% (DAAD 2023).",
+    rows: [
+      {flag:"🇮🇳",nat:"Индия",      student:18, all:11, src:"Collegedunia 2024 / DG HOME",    note:"18% по студ. в 2024 — выше среднего. Требуют APS-сертификат + €11,904 на счёте."},
+      {flag:"🇨🇳",nat:"Китай",      student:4,  all:3,  src:"DAAD / DG HOME 2024",             note:"~4% — один из лучших показателей. Хорошие документы, часто со стипендией DAAD."},
+      {flag:"🇹🇷",nat:"Турция",     student:14, all:21, src:"SchengenVisaInfo / оценка",       note:"~14% студ. — выше нормы. Подозрение в использовании учёбы как предлога для миграции."},
+      {flag:"🇮🇷",nat:"Иран",       student:20, all:26, src:"Консульские отчёты / оценка",     note:"~20% студ. Санкционный контекст затрудняет финансовые подтверждения. Много STEM-студентов."},
+      {flag:"🇵🇰",nat:"Пакистан",   student:10, all:null, src:"MyGermanUniversity 2023",       note:"~10% по студ. (часть источников: 30–40%, если учитывать невозможность получить запись). Сложность — записаться на приём."},
+    ],
+    insight: "<b>Германия</b> — наиболее доступная из пяти стран для студентов. Ключевые барьеры: финансовое подтверждение (€11,904/год на заблокированном счёте) и APS-сертификат (для индийцев и пакистанцев). <b>Индия — аномалия:</b> при общем высоком одобрении (~82–90%) именно по студенческой визе зафиксирован всплеск до 18% в 2024 — вероятно, из-за роста объёма слабо подготовленных заявлений. <b>Иран</b> страдает от невозможности подтвердить финансы через международные банки из-за санкций."
+  },
+  "🇫🇷 Франция": {
+    overall_student: "~5–18%",
+    note: "Зависит сильно от национальности. Campus France снижает % за счёт предварительного отбора.",
+    rows: [
+      {flag:"🇲🇦",nat:"Марокко",    student:12, all:20, src:"Campus France / МВД Франции",    note:"~12% студ. Марокканцы — крупнейшая иностр. студ. группа (~50K чел.). Campus France снижает отказы."},
+      {flag:"🇩🇿",nat:"Алжир",      student:18, all:35, src:"Sénat français 2024 / оценка",   note:"~18% студ. — намного лучше, чем 35% по туристическим. Но политическая напряжённость сказывается. Алжирцы — №1 по числу студентов во Франции."},
+      {flag:"🇨🇳",nat:"Китай",      student:3,  all:5,  src:"Campus France / DG HOME 2024",   note:"~3%. Китай — топ-3 по студентам во Франции. Хорошая подготовка, часто франц. стипендии."},
+      {flag:"🇸🇳",nat:"Сенегал",    student:20, all:47, src:"Campus France / SchengenVisaInfo",note:"~20% студ. Несмотря на 47% по всем визам, студенческий канал через Campus France даёт лучший результат. Языковой барьер минимален (франкофония)."},
+      {flag:"🇹🇳",nat:"Тунис",      student:14, all:22, src:"Campus France / DG HOME оценка", note:"~14% студ. Тунис — franc­офонная страна, тесные академические связи с Францией. Растущий поток (+5% в 2024–25)."},
+    ],
+    insight: "<b>Франция</b> — особый случай. Campus France (система предварительного отбора) существенно снижает % студенческих отказов относительно туристических. <b>Алжир:</b> при 35% общем отказе студенческий канал работает значительно лучше (~18%) — именно потому, что студенты проходят фильтр Campus France. <b>Сенегал</b> — самый драматичный разрыв: 47% по всем визам vs ~20% по студенческим. <b>Китай</b> — привилегированный коридор (~3%)."
+  },
+  "🇳🇱 Нидерланды": {
+    overall_student: "~10–35%",
+    note: "Нидерланды — наиболее жёсткий режим для незападных стран среди пяти.",
+    rows: [
+      {flag:"🇨🇳",nat:"Китай",      student:5,  all:6,  src:"DG HOME / SchengenVisaInfo",     note:"~5% студ. TU Delft, TU/e — популярны среди китайских инженеров. Хорошие документы."},
+      {flag:"🇮🇳",nat:"Индия",      student:10, all:16, src:"DG HOME 2024 / оценка",           note:"~10% студ. Индия — №2 по числу заявлений (91K). Нидерланды активно принимают индийских IT-специалистов."},
+      {flag:"🇹🇷",nat:"Турция",     student:9,  all:11, src:"SchengenVisaInfo / оценка",       note:"~9% студ. Турция — №1 по числу заявлений (~102K). Умеренный контроль для крупной диаспоры."},
+      {flag:"🇮🇩",nat:"Индонезия",  student:8,  all:10, src:"DG HOME оценка",                  note:"~8% студ. Индонезия — в топ-5 по заявлениям в НИД. Образование на английском — плюс."},
+      {flag:"🇲🇦",nat:"Марокко",    student:20, all:22, src:"DG HOME 2024 / SchengenVisaInfo", note:"~20% студ. Нидерланды строги с Северной Африкой — высокий % даже для студентов."},
+    ],
+    insight: "<b>Нидерланды</b> — самые жёсткие из пяти для Северной Африки. <b>Марокко</b> и другие африканские страны сталкиваются с 20%+ даже по студенческим визам. При этом <b>Азия в привилегированном положении</b> — Китай (~5%), Индонезия (~8%), Индия (~10%). Программа Highly Skilled Migrant упрощает переход из студенческой в рабочую визу, что делает НИД привлекательным для азиатских STEM-студентов."
+  },
+  "🇵🇹 Португалия": {
+    overall_student: "~5–18%",
+    note: "Резкое улучшение в 2024. Исторические связи дают льготный режим для лузофонных стран.",
+    rows: [
+      {flag:"🇧🇷",nat:"Бразилия",   student:5,  all:5,  src:"SEF / AIMA Португалия",          note:"~5% — лучший показатель из пяти стран. Общий язык, безвизовый режим для краткосрочных, льготы для студентов."},
+      {flag:"🇦🇴",nat:"Ангола",     student:10, all:18, src:"AIMA / консульские данные",       note:"~10% студ. Ангола — португалоязычная страна, тесные связи. Контроль финансов и академических документов."},
+      {flag:"🇨🇻",nat:"Кабо-Верде", student:10, all:13, src:"DG HOME 2024 / оценка",           note:"~10%. Кабо-Верде — 13.4% общий отказ в 2024 (резкое снижение с 24% в 2023). Лузофонные льготы."},
+      {flag:"🇮🇳",nat:"Индия",      student:15, all:15, src:"AIMA / SchengenVisaInfo оценка",  note:"~15% студ. Индия — растущий поток в португальские вузы. Нет языкового преимущества, стандартный контроль."},
+      {flag:"🇲🇿",nat:"Мозамбик",   student:8,  all:12, src:"Консульские данные / оценка",    note:"~8% студ. Мозамбик — лузофонная страна. Активные академические программы между вузами."},
+    ],
+    insight: "<b>Португалия</b> — 2024 год стал прорывным: общий отказ упал с 47% до 11.3%. Принцип чёткий: чем сильнее языковая и историческая связь, тем ниже % отказов. <b>Бразилия</b> (~5%) и <b>Мозамбик</b> (~8%) — в привилегированном положении. <b>Индия</b> — нейтральный коридор (~15%): нет культурного преимущества, но и нет особых рисков. D7 и Golden Visa открывали отдельный, ещё более доступный путь для платёжеспособных заявителей."
+  },
+  "🇪🇸 Испания": {
+    overall_student: "~5–20%",
+    note: "Испания активно привлекает Латинскую Америку. Языковой фактор работает в пользу испаноязычных.",
+    rows: [
+      {flag:"🇨🇴",nat:"Колумбия",   student:7,  all:8,  src:"OPI Испания / SchengenVisaInfo", note:"~7% студ. Колумбия — крупнейший лат.-амер. источник студентов. Общий язык, визовый офис SIELE."},
+      {flag:"🇲🇽",nat:"Мексика",    student:7,  all:8,  src:"OPI Испания / оценка",           note:"~7% студ. Мексика — второй по размеру испаноязычный рынок. Хорошие показатели одобрения."},
+      {flag:"🇨🇳",nat:"Китай",      student:4,  all:4,  src:"OPI Испания / DG HOME 2024",     note:"~4% студ. Китай — №1 по числу краткосрочных заявлений в Испанию (254K, +53% в 2024). Минимальный % отказов."},
+      {flag:"🇻🇪",nat:"Венесуэла",  student:8,  all:10, src:"SchengenVisaInfo / оценка",      note:"~8% студ. Венесуэла — сложная политическая ситуация, но языковое преимущество помогает."},
+      {flag:"🇵🇪",nat:"Перу",       student:8,  all:9,  src:"OPI Испания / оценка",           note:"~8% студ. Перу — растущий рынок. Испания активно работает с лат.-амер. абитуриентами."},
+    ],
+    insight: "<b>Испания</b> — самый лояльный режим для Латинской Америки из всех пяти стран. Общий язык + культурная близость + активные программы по привлечению студентов дают % отказов 7–8% для испаноязычных стран. <b>Китай</b> (~4%) — отдельный привилегированный коридор для крупного туристического и студенческого потока. <b>Важно:</b> Golden Visa Испании закрыта с 3 апреля 2025 г., что перенаправляет часть состоятельных заявителей в Португалию."
+  }
+};
+
+const KEYS = Object.keys(DATA);
+let active = KEYS[0];
+
+function color(r){return r>=25?"#a32d2d":r>=10?"#854f0b":"#3b6d11"}
+function bgBar(r){return r>=25?"#fcebeb":r>=10?"#faeeda":"#eaf3de"}
+function badgeClass(r){return r>=25?"badge badge-high":r>=10?"badge badge-mid":"badge badge-low"}
+
+function render(){
+  document.getElementById("tabs").innerHTML = KEYS.map(k=>
+    `<div class="tab${k===active?" active":""}" onclick="go('${k}')">${k}</div>`
+  ).join("");
+
+  const d = DATA[active];
+
+  const rows = d.rows.map(r => {
+    const studentBadge = r.student != null
+      ? `<div class="${badgeClass(r.student)}">${r.student}%</div>`
+      : `<div class="badge badge-na">н/д</div>`;
+    const allBadge = r.all != null
+      ? `<div class="${badgeClass(r.all)}">${r.all}%</div>`
+      : `<div class="badge badge-na">н/д</div>`;
+    const barW = r.student != null ? Math.min(r.student / 50 * 100, 100) : 0;
+    const barColor = r.student != null ? color(r.student) : "#d3d1c7";
+
+    return `
+      <div class="row">
+        <div>
+          <div class="nat-name"><span class="nat-flag">${r.flag}</span>${r.nat}</div>
+          <div class="src">${r.src}</div>
+        </div>
+        <div class="bar-wrap" style="padding-right:8px">
+          <div class="bar-bg"><div class="bar-fill" style="width:${barW}%;background:${barColor}"></div></div>
+          <div style="font-size:11px;color:#b4b2a9;min-width:80px">${r.note}</div>
+        </div>
+        <div class="pct-cell">${studentBadge}</div>
+        <div class="pct-cell">${allBadge}</div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("content").innerHTML = `
+    <div style="margin-bottom:2px;font-size:12px;color:#888780">Общий % студенческих отказов по стране: <b style="color:#1a1a18">${d.overall_student}</b> — ${d.note}</div>
+    <div class="header-row" style="margin-top:10px">
+      <span>Страна заявителя</span>
+      <span>Визуализация + комментарий</span>
+      <span>Студ. виза</span>
+      <span>Все визы</span>
+    </div>
+    ${rows}
+    <div class="insight">${d.insight}</div>
+  `;
+}
+
+function go(k){active=k;render()}
+render();
+</script>
+</body>
+</html>
